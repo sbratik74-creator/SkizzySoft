@@ -1,0 +1,28 @@
+name: Build ESP
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup NDK
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r25c
+
+      - name: Build
+        run: |
+          mkdir -p build && cd build
+          $ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang++ \
+            -O2 -std=c++17 -static-libstdc++ \
+            ../src/overlay.cpp \
+            -lEGL -lGLESv3 -llog -landroid \
+            -o grid_esp
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: grid-esp
+          path: build/grid_esp

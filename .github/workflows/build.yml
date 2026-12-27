@@ -1,18 +1,15 @@
-name: Build ESP
+name: Build ESP + Zygisk
 on: [push, workflow_dispatch]
 
 jobs:
-  build:
+  build-esp:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Setup NDK
-        uses: nttld/setup-ndk@v1
+      - uses: nttld/setup-ndk@v1
         with:
           ndk-version: r25c
-
-      - name: Build
+      - name: Build ESP
         run: |
           mkdir -p build && cd build
           $ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang++ \
@@ -20,9 +17,29 @@ jobs:
             ../src/overlay.cpp \
             -lEGL -lGLESv3 -llog -landroid \
             -o grid_esp
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: grid-esp
           path: build/grid_esp
+
+  build-zygisk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r25c
+      - name: Build Zygisk
+        run: |
+          cd ziigsk
+          $ANDROID_NDK_HOME/ndk-build NDK_PROJECT_PATH=. APP_BUILD_SCRIPT=jni/Android.mk NDK_APPLICATION_MK=jni/Application.mk
+      - name: Package module
+        run: |
+          mkdir -p out/lib/arm64-v8a
+          cp ziigsk/module.prop out/
+          cp ziigsk/libs/arm64-v8a/libzygisk_cf_esp.so out/lib/arm64-v8a/zygisk.so
+          cd out && zip -r ../cf_esp_zygisk.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cf-esp-zygisk
+          path: cf_esp_zygisk.zip

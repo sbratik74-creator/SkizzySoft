@@ -1,0 +1,6 @@
+id=cf_esp_zygisk
+name=CounterFlame ESP Zygisk
+version=1.0
+versionCode=1
+author=SkizzySoft
+description=Zygisk module for CounterFlame ESP

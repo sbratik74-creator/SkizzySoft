@@ -32,6 +32,10 @@ public:
         pread64(fd, &v, sizeof(T), a);
         return v;
     }
+bool read_buf(uintptr_t a, void* out, size_t n) {
+    if (a < 0x1000) return false;
+    return pread64(fd, out, n, a) == (ssize_t)n;
+}
 
     bool ok(uintptr_t a) { return a > 0x1000 && a < 0x8000000000ULL; }
 
